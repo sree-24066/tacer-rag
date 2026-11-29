@@ -247,7 +247,7 @@ class TACERPipeline:
                 kept.append(span)
                 continue
             overlap = sum(1 for w in sp_words if w in ctx_words) / len(sp_words)
-            if overlap >= 0.80:
+            if overlap >= 0.95:
                 logger.info(
                     "Word-overlap filter: dropping '%s...' (%.0f%% words in context)",
                     span.text[:50], overlap * 100,
