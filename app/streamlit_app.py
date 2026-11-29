@@ -224,7 +224,7 @@ def main():
     run_pv = st.sidebar.checkbox("Post-Correction Verification (Max 2 Rounds)", value=True)
 
     pipeline.controller.high_conf = high_t
-    pipeline.controller.abstain_below = abstain_t
+    st.sidebar.caption("v1.2 — word-overlap + overstatement fix")
 
     # Main Tabs
     tab_demo, tab_calibration, tab_about = st.tabs(["🚀 Live Interactive Demo", "📊 Calibration Analysis", "📖 Methodology & Architecture"])

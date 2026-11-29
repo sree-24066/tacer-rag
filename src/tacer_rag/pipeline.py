@@ -210,6 +210,27 @@ class TACERPipeline:
                 continue
 
             label = classify_hallucination_type(sent, sent, context, nli_result)
+
+            # Rescue check: NLI sometimes gives "entailment" for sentences that contain
+            # overstatement words (e.g. "completely eliminates") not found verbatim in
+            # the context.  These are SUBTLE_CONFLICT — the NLI model missed the semantic
+            # distortion because the surrounding words are correct.
+            if label == "O":
+                _overstatement_re = re.compile(
+                    r"\b(completely|entirely|totally|absolutely|always|never|eliminates|"
+                    r"guarantees|impossible|perfect|certainly|definitely|wholly|utterly|"
+                    r"all|none|every)\b",
+                    re.IGNORECASE,
+                )
+                ctx_lower = context.lower()
+                ovr_matches = _overstatement_re.findall(sent)
+                if ovr_matches and any(w.lower() not in ctx_lower for w in ovr_matches):
+                    label = "SUBTLE_CONFLICT"
+                    logger.info(
+                        "Overstatement rescue: '%s' contains '%s' absent from context → SUBTLE_CONFLICT",
+                        sent[:60], ovr_matches,
+                    )
+
             if label == "O":
                 continue
 
