@@ -324,6 +324,11 @@ class TACERPipeline:
         if not spans:
             logger.info("Primary detector found no spans — activating NLI sentence-level fallback.")
             spans = self._nli_sentence_detect(context, answer)
+            # Apply word-overlap filter to NLI fallback results too —
+            # prevents the fallback from re-detecting sentences that the
+            # primary filter already dropped as verbatim context content.
+            if spans:
+                spans = self._word_overlap_filter(spans, context)
 
         return spans
 
